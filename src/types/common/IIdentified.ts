@@ -1,7 +1,7 @@
 /**
  * Тип ID в БД
  */
-export type Id = number;
+export type Id = string;
 
 /**
  * Сущность с ID
