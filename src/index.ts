@@ -3,6 +3,9 @@ import { ADMIN_LOGIN, ADMIN_PASSWORD, PORT } from "./config";
 import { cardsRoute, cardsRouter } from "./routers/cards.router";
 import { createTables } from "./database/createTables";
 import basicAuth from "express-basic-auth";
+import { logger } from "./logger";
+import { boardsRoute, boardsRouter } from "./routers/boards.router";
+import { columnsRoute, columnsRouter } from "./routers/columns.router";
 
 const ADMIN = {
   [ADMIN_LOGIN]: ADMIN_PASSWORD,
@@ -20,7 +23,10 @@ try {
     }),
   );
   server.use(express.json());
+  server.use(boardsRoute, boardsRouter);
+  server.use(columnsRoute, columnsRouter);
   server.use(cardsRoute, cardsRouter);
+  server.use(logger);
 
   server.get("/", (request, response) => {
     response.send("It's OKAY!");

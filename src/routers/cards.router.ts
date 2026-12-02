@@ -1,7 +1,11 @@
 import express, { Response, Request } from "express";
 import { randomUUID } from "node:crypto";
-import { Card, CreateCardRequest, GetCardsResponse } from "../types/cards";
-import { IIdentified } from "../types/common";
+import {
+  Card,
+  CreateCardRequest,
+  GetCardsResponse,
+  UpdateCardRequest,
+} from "../types/cards";
 import {
   createCard,
   deleteCard,
@@ -9,24 +13,26 @@ import {
   getOneCard,
   updateCard,
 } from "../database/cardsRepository";
+import { validateCardInput } from "./validation/validateCardInput";
+import { CardIdParams, ColumnIdParams } from "../types/common/Params";
+import { checkCardExistence, checkColumnExistence } from "./middleware";
+import { getOneColumn } from "../database/columnsRepository";
 
-export const cardsRoute = "/cards";
-export const cardsRouter = express.Router();
+export const cardsRoute = "/boards/:board_id/columns/:column_id/cards";
+export const cardsRouter = express.Router({ mergeParams: true });
 
-// Получить все карточки
 cardsRouter.get(
   "/",
-  (_request: Request, response: Response<GetCardsResponse>) => {
-    const cards = getManyCards();
+  (request: Request<ColumnIdParams>, response: Response<GetCardsResponse>) => {
+    const cards = getManyCards(request.params);
     response.json(cards);
   },
 );
 
-// Получить одну карточку по id
 cardsRouter.get(
-  "/:id",
-  (request: Request<IIdentified>, response: Response<Card>) => {
-    const card = getOneCard(request.params.id);
+  "/:card_id",
+  (request: Request<CardIdParams>, response: Response<Card>) => {
+    const card = getOneCard(request.params);
 
     if (!card) {
       response.sendStatus(404);
@@ -37,13 +43,18 @@ cardsRouter.get(
   },
 );
 
-// Создать карточку
 cardsRouter.post(
   "/",
-  (request: Request<{}, {}, CreateCardRequest>, response: Response<Card>) => {
+  validateCardInput,
+  checkColumnExistence,
+  (
+    request: Request<ColumnIdParams, Card, CreateCardRequest>,
+    response: Response<Card>,
+  ) => {
     const newCard: Card = {
       id: randomUUID(),
       text: request.body.text,
+      column_id: request.params.column_id,
     };
 
     createCard(newCard);
@@ -51,32 +62,50 @@ cardsRouter.post(
   },
 );
 
-// Обновить карточку
 cardsRouter.put(
-  "/:id",
-  (request: Request<IIdentified, {}, Card>, response: Response<Card>) => {
-    const existing = getOneCard(request.params.id);
+  "/:card_id",
+  validateCardInput,
+  checkCardExistence,
+  (
+    { body, params }: Request<CardIdParams, Card, UpdateCardRequest>,
+    response: Response<Card | string>,
+  ) => {
+    const existing = getOneCard(params);
 
     if (!existing) {
-      response.sendStatus(404);
+      response.status(404).send("Card not found");
       return;
     }
 
+    if (params.column_id !== body.column_id) {
+      const column = getOneColumn(body.column_id, params.board_id);
+
+      if (!column) {
+        response.status(404).send("Column not found");
+        return;
+      }
+    }
+
     const updatedCard: Card = {
-      id: request.params.id,
-      text: request.body.text,
+      id: params.card_id,
+      text: body.text,
+      column_id: body.column_id,
     };
 
-    updateCard(updatedCard);
+    updateCard(updatedCard, params.board_id);
     response.json(updatedCard);
   },
 );
 
-// Удалить карточку
 cardsRouter.delete(
-  "/:id",
-  (request: Request<IIdentified>, response: Response<void>) => {
-    deleteCard(request.params.id);
+  "/:card_id",
+  checkCardExistence,
+  (request: Request<CardIdParams>, response: Response<void>) => {
+    deleteCard(
+      request.params.card_id,
+      request.params.column_id,
+      request.params.board_id,
+    );
     response.sendStatus(204);
   },
 );
