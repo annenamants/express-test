@@ -65,15 +65,12 @@ cardsRouter.post(
 cardsRouter.put(
   "/:card_id",
   validateCardInput,
-  checkCardExistence,
   (
     { body, params }: Request<CardIdParams, Card, UpdateCardRequest>,
-    response: Response<Card | string>,
+    response: Response<Card | string | { error: string }>,
   ) => {
-    const existing = getOneCard(params);
-
-    if (!existing) {
-      response.status(404).send("Card not found");
+    if (typeof body.column_id !== "string" || !body.column_id.trim()) {
+      response.status(400).send({ error: "Validation error" });
       return;
     }
 
@@ -92,7 +89,11 @@ cardsRouter.put(
       column_id: body.column_id,
     };
 
-    updateCard(updatedCard, params.board_id);
+    if (!updateCard(updatedCard, params)) {
+      response.status(404).send("Card not found");
+      return;
+    }
+
     response.json(updatedCard);
   },
 );

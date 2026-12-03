@@ -56,7 +56,11 @@ columnsRouter.post(
       board_id: request.params.board_id,
     };
 
-    createColumn(newColumn);
+    if (!createColumn(newColumn)) {
+      response.sendStatus(404);
+      return;
+    }
+
     response.status(201).json(newColumn);
   },
 );

@@ -15,13 +15,15 @@ export const isColumn = (data: unknown): data is Column => {
   );
 };
 
-export const createColumn = (column: Column): void => {
-  db.prepare(
+export const createColumn = (column: Column): boolean => {
+  const result = db.prepare(
     `
     INSERT INTO columns (id, name, board_id)
-    VALUES (?, ?, ?);
+    SELECT ?, ?, id FROM boards WHERE id = ?;
   `,
   ).run(column.id, column.name, column.board_id);
+
+  return result.changes > 0;
 };
 
 export const updateColumn = (column: Column): void => {

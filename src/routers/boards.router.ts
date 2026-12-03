@@ -10,6 +10,7 @@ import {
 } from "../database/boardsRepository";
 import { validateBoardInput } from "./validation";
 import { BoardIdParams } from "../types/common/Params";
+import { GetBoardResponse } from "../types/boards/getBoard.response";
 
 export const boardsRoute = "/boards";
 export const boardsRouter = express.Router();
@@ -24,7 +25,10 @@ boardsRouter.get(
 
 boardsRouter.get(
   "/:board_id",
-  (request: Request<BoardIdParams>, response: Response<Board>) => {
+  (
+    request: Request<BoardIdParams, GetBoardResponse | string, {}>,
+    response: Response<GetBoardResponse | string>,
+  ) => {
     const board = getOneBoard(request.params.board_id);
 
     if (!board) {
@@ -57,19 +61,16 @@ boardsRouter.put(
     request: Request<BoardIdParams, Board, CreateBoardRequest>,
     response: Response<Board>,
   ) => {
-    const existing = getOneBoard(request.params.board_id);
-
-    if (!existing) {
-      response.sendStatus(404);
-      return;
-    }
-
     const updatedBoard: Board = {
       id: request.params.board_id,
       name: request.body.name,
     };
 
-    updateBoard(updatedBoard);
+    if (!updateBoard(updatedBoard)) {
+      response.sendStatus(404);
+      return;
+    }
+
     response.json(updatedBoard);
   },
 );

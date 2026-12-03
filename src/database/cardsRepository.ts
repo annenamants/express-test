@@ -25,16 +25,22 @@ export const createCard = (card: Card): void => {
   ).run(card.id, card.text, card.column_id);
 };
 
-export const updateCard = (card: Card, boardId: Id): void => {
-  db.prepare(
+export const updateCard = (card: Card, source: ColumnIdParams): boolean => {
+  const result = db.prepare(
     `
     UPDATE cards
-    SET text = ?
+    SET text = ?, column_id = ?
     WHERE id = ?
       AND column_id = ?
-      AND column_id IN (SELECT id FROM columns WHERE board_id = ?);
+      AND column_id IN (SELECT id FROM columns WHERE board_id = ?)
+      AND ? IN (SELECT id FROM columns WHERE board_id = ?);
   `,
-  ).run(card.text, card.id, card.column_id, boardId);
+  ).run(
+    card.text, card.column_id, card.id, source.column_id, source.board_id,
+    card.column_id, source.board_id,
+  );
+
+  return result.changes > 0;
 };
 
 export const deleteCard = (cardId: Id, columnId: Id, boardId: Id): void => {
@@ -45,7 +51,7 @@ export const deleteCard = (cardId: Id, columnId: Id, boardId: Id): void => {
       AND column_id = ?
       AND column_id IN (SELECT id FROM columns WHERE board_id = ?);
   `,
-  ).run(cardId);
+  ).run(cardId, columnId, boardId);
 };
 
 export const getOneCard = ({
