@@ -16,6 +16,23 @@ try {
 
   const server = express();
 
+  const origin = process.env.CORS_ORIGIN;
+  if (origin) {
+    server.use((request, response, next) => {
+      response.vary("Origin");
+      if (request.get("Origin") === origin) {
+        response.set("Access-Control-Allow-Origin", origin);
+        if (request.method === "OPTIONS") {
+          response.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
+          response.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
+          response.sendStatus(204);
+          return;
+        }
+      }
+      next();
+    });
+  }
+
   server.use(
     basicAuth({
       users: ADMIN,

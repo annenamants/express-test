@@ -1,0 +1,62 @@
+:root { font-family: "Inter", system-ui, sans-serif; color: #172d28; background: #f7f7f2; font-synthesis: none }
+* { box-sizing: border-box }
+body, h1, h2, h3, p { margin: 0 }
+button, input, textarea, select { font: inherit }
+button, summary { cursor: pointer }
+button { color: inherit; background: white; border: 1px solid #cbd3cc; padding: .55rem .85rem; border-radius: 7px }
+button:hover { background: #e7ece3 }
+button:disabled { opacity: .55; cursor: wait }
+:focus-visible { outline: 3px solid #819e45; outline-offset: 2px }
+.primary { background: #234e40; color: white; border-color: transparent }
+.primary:hover { background: #34654f }
+.danger { background: #932f34; color: white }
+.danger:hover { background: #79262a }
+.brand { display: flex; align-items: center; gap: .65rem; font-size: 1.65rem; font-weight: 750; letter-spacing: -.05em }
+.brand i { font-style: normal; color: #1c382f; background: #cbe692; border-radius: 9px; padding: .1rem .5rem }
+.layout { display: grid; grid-template-columns: 235px minmax(0,1fr); min-height: 100vh }
+aside { background: #172d28; color: #fff; padding: 2rem 1rem; display: flex; flex-direction: column; gap: 1rem }
+aside .brand { margin: 0 .55rem 2rem }
+.navTitle, .toolbar, header, .actions, .laneHead, footer { display: flex; align-items: center; justify-content: space-between; gap: .6rem }
+.navTitle h2 { font-size: .85rem; color: #c2d1c7 }
+aside button { background: transparent; color: inherit; border: 0 }
+aside button:hover, nav button[aria-current] { background: #355248 }
+nav { display: grid; align-content: start; gap: .35rem }
+nav button, .logout { text-align: left; overflow-wrap: anywhere }
+.logout { margin-top: auto }
+.workspace { min-width: 0; padding: clamp(1rem, 3.5vw, 4rem) }
+header { padding-bottom: 1.6rem; border-bottom: 1px solid #cdd4cb; flex-wrap: wrap }
+h1 { font-size: clamp(2rem,4vw,3.8rem); line-height: 1.1; letter-spacing: -.055em; overflow-wrap: anywhere }
+h2 { font-size: 1.25rem }
+.toolbar, .empty { margin: 2rem 0 1rem }
+.empty h2 { margin-bottom: 1rem }
+small { font: 500 .8rem system-ui; color: #415648; background: #dce5d8; border-radius: 5px; padding: .12rem .45rem }
+.lanes { display: flex; align-items: flex-start; gap: 1rem; overflow-x: auto; padding: .25rem .25rem 3rem }
+.lane { flex: 0 0 min(300px, 86vw); background: #e9eee5; border-top: 3px solid #758f68; padding: .85rem; border-radius: 9px }
+.laneHead { margin-bottom: .85rem }
+h3 { font-size: 1rem; overflow-wrap: anywhere }
+details { position: relative; flex-shrink: 0 }
+summary { list-style: none; padding: .2rem .5rem }
+.menu { position: absolute; right: 0; z-index: 1; background: white; padding: .4rem; border: 1px solid #cbd3cc; border-radius: 7px }
+.menu button, .addCard { border: 0; background: transparent }
+article { display: flex; align-items: flex-start; background: white; border: 1px solid #d5ddd2; border-radius: 8px; margin-bottom: .5rem }
+.card { flex: 1; min-width: 0; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; border: 0 }
+.deleteCard { border: 0; background: transparent; color: #66776b }
+.login { min-height: 100vh; display: grid; place-items: center; background: #e4ecdf; padding: 1rem }
+.login form, dialog { width: min(440px,100%); background: #fff; padding: 2rem; border: 1px solid #cbd3cc; border-radius: 15px }
+.login h1 { margin: 2rem 0 1rem; font-size: 2.2rem }
+label { display: grid; gap: .4rem; margin: 1.1rem 0; font-weight: 600 }
+input, textarea, select { width: 100%; padding: .7rem; border: 1px solid #aebdae; border-radius: 6px; background: white; color: inherit }
+textarea { min-height: 6rem; resize: vertical }
+dialog { max-width: calc(100vw - 2rem); color: inherit }
+dialog::backdrop { background: #172d2880 }
+dialog p { margin: 1rem 0; overflow-wrap: anywhere }
+footer { justify-content: flex-end; margin-top: 1.25rem }
+[role=alert] { color: #992e34; margin: 1rem 0 }
+@media (max-width: 700px) {
+  .layout { display: block }
+  aside { padding: .8rem 1rem; display: grid; grid-template-columns: 1fr auto auto; align-items: center }
+  aside .brand, .logout { margin: 0 }
+  nav { grid-row: 2; grid-column: 1 / -1; display: flex; overflow: auto }
+  nav button { white-space: nowrap }
+  .logout { grid-column: 3; grid-row: 1 }
+}
